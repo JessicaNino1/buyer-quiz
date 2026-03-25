@@ -100,6 +100,8 @@ export default function QuizPage() {
   });
   const [selected, setSelected] = useState<string | null>(null);
   const [result, setResult] = useState<string | null>(null);
+  const [showForm, setShowForm] = useState(false);
+  const [pendingResult, setPendingResult] = useState<string | null>(null);
 
   const handleSelect = (profile: string) => {
     setSelected(profile);
@@ -113,10 +115,16 @@ export default function QuizPage() {
 
     if (current + 1 >= questions.length) {
       const winner = Object.entries(newScores).sort((a, b) => b[1] - a[1])[0][0];
-      setResult(winner);
+      setPendingResult(winner);
+      setShowForm(true);
     } else {
       setCurrent(current + 1);
     }
+  };
+
+  const handleFormSubmit = () => {
+    setShowForm(false);
+    setResult(pendingResult);
   };
 
   const handleRestart = () => {
@@ -124,7 +132,33 @@ export default function QuizPage() {
     setScores({ primerizo: 0, inversionista: 0, reubicado: 0, urgente: 0, indeciso: 0 });
     setSelected(null);
     setResult(null);
+    setShowForm(false);
+    setPendingResult(null);
   };
+
+  if (showForm) {
+    return (
+      <div style={{ minHeight: "100vh", background: "#f7f3ee", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "2rem", fontFamily: "Georgia, serif" }}>
+        <div style={{ maxWidth: "600px", width: "100%", background: "white", borderRadius: "20px", padding: "2.5rem", boxShadow: "0 8px 40px rgba(0,0,0,0.10)" }}>
+          <p style={{ color: "#999", fontSize: "0.8rem", letterSpacing: "3px", textTransform: "uppercase", marginBottom: "0.5rem", textAlign: "center" }}>Jessica & David Real Estate Agents</p>
+          <h2 style={{ fontSize: "1.5rem", color: "#3d2b1f", fontWeight: "bold", marginBottom: "0.5rem", textAlign: "center" }}>¡Ya casi tienes tu resultado!</h2>
+          <p style={{ color: "#666", textAlign: "center", marginBottom: "1.5rem", maxWidth: "420px", margin: "0 auto 1.5rem auto", lineHeight: "1.6" }}>Déjanos tus datos para enviarte<br />información personalizada según tu perfil.</p>
+          <iframe
+            src="https://links.metodoclick.com/widget/form/QlVKCyoSx0ATlFSe6bbf"
+            style={{ width: "100%", height: "534px", border: "none", borderRadius: "4px" }}
+            id="inline-QlVKCyoSx0ATlFSe6bbf"
+            title="Quiz Form"
+          />
+          <button
+            onClick={handleFormSubmit}
+            style={{ width: "100%", marginTop: "1rem", padding: "0.75rem", borderRadius: "10px", border: "none", background: "#8B7355", color: "white", fontSize: "0.95rem", cursor: "pointer" }}
+          >
+            Ver mi resultado →
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (result) {
     const r = results[result];
@@ -141,12 +175,12 @@ export default function QuizPage() {
               <p style={{ color: "#8B7355", fontWeight: "bold", marginBottom: "0.5rem" }}>Jessica & David Real Estate Agents</p>
               <p style={{ color: "#666", fontSize: "0.95rem" }}>{r.cta}</p>
             </div>
-            <a
-              href="mailto:info@jessicaydavidrealtors.com"
-              style={{ display: "block", background: r.color, color: "white", textAlign: "center", padding: "1rem", borderRadius: "10px", textDecoration: "none", fontWeight: "bold", fontSize: "1rem", marginBottom: "1rem" }}
+            <button
+              onClick={() => { setResult(null); setShowForm(true); setPendingResult(result); }}
+              style={{ display: "block", width: "100%", background: r.color, color: "white", textAlign: "center", padding: "1rem", borderRadius: "10px", border: "none", fontWeight: "bold", fontSize: "1rem", marginBottom: "1rem", cursor: "pointer" }}
             >
               Contactar ahora
-            </a>
+            </button>
             <button
               onClick={handleRestart}
               style={{ width: "100%", background: "transparent", border: `2px solid ${r.color}`, color: r.color, padding: "0.75rem", borderRadius: "10px", cursor: "pointer", fontSize: "0.95rem" }}
